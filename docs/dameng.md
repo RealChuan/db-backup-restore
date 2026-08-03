@@ -218,6 +218,18 @@ db-backup-restore verify-status -c config.json -t dameng
 db-backup-restore restore -c config.json -t dameng --backup-identifier /backup/dameng/dameng_full_20260703.dmp --remap-schema SOURCE_SCHEMA:TARGET_SCHEMA
 ```
 
+## 删除增量备份的影响
+
+> **警告**：不要删除任何仍在还原链中的备份文件，否则将导致还原链断裂，无法正常还原。
+
+| 删除对象       | 影响                                            |
+| -------------- | ----------------------------------------------- |
+| 全量备份集     | 所有基于它的增量备份集失效                      |
+| 中间增量备份集 | `RECOVER WITH BACKUPDIR` 报错"找不到增量备份集" |
+| 归档日志       | 时间点恢复失败，无法前滚到指定时间              |
+
+> 删除中间增量备份会使整个增量链断裂。
+
 ## 实时日志输出
 
 物理备份/还原通常耗时较长，本工具采用**逐行流式输出**，将 `disql`/`dmrman` 的每一行输出实时打印到日志，便于排查长时间运行的任务：

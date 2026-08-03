@@ -134,6 +134,20 @@ db-backup-restore backup -c config.json -t oracle --backup-type physical --backu
 
 > **注意**：`RETENTION_DAYS` 仅在增量模式（incremental/differential/level0）下生效。全量备份（full）模式下忽略此参数。
 
+### 删除增量备份的影响
+
+> **警告**：不要删除 RMAN 仓库中仍在链中的增量备份片，否则将导致还原链断裂，无法正常还原。
+
+| 删除对象          | 影响                                               |
+| ----------------- | -------------------------------------------------- |
+| Level 0 基础备份  | 所有基于它的 Level 1 增量备份失效                  |
+| 中间 Level 1 增量 | `RECOVER DATABASE` 报错，RMAN 找不到所需增量备份片 |
+| 归档日志          | 时间点恢复失败，无法前滚到指定时间                 |
+
+> **注意**：Oracle 有 `CROSSCHECK` + `DELETE EXPIRED` 机制清理无效记录，但不会跳过缺失的备份。`DELETE OBSOLETE` 按保留策略删除时，工具自动配置 `RECOVERY WINDOW`（默认 7 天）防止误删 Level 0 基础备份。
+
+> 删除中间增量备份会使整个增量链断裂。
+
 ### 差异增量备份（Incremental Level 1）
 
 Oracle 的差异增量备份（Differential Incremental）备份自上次 Level 0 或 Level 1 备份以来所有变化的块：
