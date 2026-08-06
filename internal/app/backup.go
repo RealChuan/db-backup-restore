@@ -34,18 +34,18 @@ func NewBackupApp(cfg *config.Config, notifier *notify.Notifier) *BackupApp {
 }
 
 // Run 执行备份操作。
-func (a *BackupApp) Run(ctx context.Context, dbType string, opts BackupOptions) (*OperationResult, error) {
-	logging.InfoCtx(ctx, "开始备份", "db_type", dbType, "mode", opts.Mode, "type", opts.Type)
+func (a *BackupApp) Run(ctx context.Context, target string, opts BackupOptions) (*OperationResult, error) {
+	logging.InfoCtx(ctx, "开始备份", "target", target, "mode", opts.Mode, "type", opts.Type)
 
 	backupModeVal, err := backup.ParseBackupMode(opts.Mode)
 	if err != nil {
-		logging.AuditLog(OpBackup, dbType, "failed", "无效的备份模式: "+opts.Mode)
+		logging.AuditLog(OpBackup, target, "failed", "无效的备份模式: "+opts.Mode)
 		return nil, err
 	}
 
 	backupTypeVal, err := backup.ParseBackupType(opts.Type)
 	if err != nil {
-		logging.AuditLog(OpBackup, dbType, "failed", "无效的备份类型: "+opts.Type)
+		logging.AuditLog(OpBackup, target, "failed", "无效的备份类型: "+opts.Type)
 		return nil, err
 	}
 
@@ -61,24 +61,24 @@ func (a *BackupApp) Run(ctx context.Context, dbType string, opts BackupOptions) 
 		Type:            backupTypeVal,
 		Encryption:      opts.Encryption,
 		EncryptionKey:   opts.EncryptionKey,
-		TargetPath:      backupDir(a.cfg.BaseBackupDir, dbType, typeDir),
-		ArchiveLogDest:  archiveLogDir(a.cfg.BaseBackupDir, dbType, typeDir),
+		TargetPath:      backupDir(a.cfg.BaseBackupDir, target, typeDir),
+		ArchiveLogDest:  archiveLogDir(a.cfg.BaseBackupDir, target, typeDir),
 		ArchiveFromLSN:  opts.ArchiveFromLSN,
 		ArchiveUntilLSN: opts.ArchiveUntilLSN,
 		Timeout:         2 * time.Hour,
 	}
 
 	var result *backup.BackupResult
-	err = withDatabaseBackup(ctx, a.cfg, OpBackup, dbType, func(ctx context.Context, db backup.DatabaseBackup) error {
+	err = withDatabaseBackup(ctx, a.cfg, OpBackup, target, func(ctx context.Context, db backup.DatabaseBackup) error {
 		var err error
 		result, err = db.Backup(ctx, backupOpts, nil)
 		if err != nil {
-			logging.AuditLog(OpBackup, dbType, "failed", err.Error())
-			a.notify(ctx, OpBackup, dbType, "failed", err.Error())
+			logging.AuditLog(OpBackup, target, "failed", err.Error())
+			a.notify(ctx, OpBackup, target, "failed", err.Error())
 			return fmt.Errorf("备份失败: %w", err)
 		}
 
-		logging.AuditLog(OpBackup, dbType, "success",
+		logging.AuditLog(OpBackup, target, "success",
 			fmt.Sprintf("backup_type=%s, backup_mode=%s, file=%s, size=%d, duration=%v",
 				opts.Type, opts.Mode, result.BackupFile, result.BackupSize, result.Duration))
 
@@ -100,16 +100,16 @@ func (a *BackupApp) Run(ctx context.Context, dbType string, opts BackupOptions) 
 	return &OperationResult{
 		Success:   true,
 		Operation: OpBackup,
-		DBType:    dbType,
+		Target:    target,
 		Message:   MsgBackupSuccess,
 		Data:      data,
 	}, nil
 }
 
 // notify 发送通知，如果 notifier 为 nil 则忽略
-func (a *BackupApp) notify(ctx context.Context, operation, dbType, status, message string) {
+func (a *BackupApp) notify(ctx context.Context, operation, target, status, message string) {
 	if a.notifier != nil {
-		if err := a.notifier.Notify(ctx, operation, dbType, status, message); err != nil {
+		if err := a.notifier.Notify(ctx, operation, target, status, message); err != nil {
 			logging.ErrorCtx(ctx, "发送通知失败", "error", err)
 		}
 	}

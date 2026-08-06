@@ -52,7 +52,7 @@ func TestOutputWriter_Text_DataListValues(t *testing.T) {
 	result := &OperationResult{
 		Success:   true,
 		Operation: "list_databases",
-		DBType:    "mysql",
+		Target:    "mysql",
 		Message:   "共 3 个数据库",
 		Data:      map[string]interface{}{"databases": []interface{}{"db_alpha", "db_beta", "db_gamma"}},
 	}
@@ -71,7 +71,7 @@ func TestOutputWriter_Text_DataEmptyList(t *testing.T) {
 	result := &OperationResult{
 		Success:   true,
 		Operation: "list_databases",
-		DBType:    "mssql",
+		Target:    "mssql",
 		Message:   "共 0 个数据库",
 		Data:      map[string]interface{}{"databases": []interface{}{}},
 	}
@@ -255,7 +255,7 @@ func TestOutputWriter_JSON_SuccessWithAllFields(t *testing.T) {
 	result := &OperationResult{
 		Success:   true,
 		Operation: "backup",
-		DBType:    "mysql",
+		Target:    "mysql",
 		Message:   MsgBackupSuccess,
 		Data:      map[string]interface{}{"file": "/backup/db.sql"},
 	}
@@ -264,7 +264,7 @@ func TestOutputWriter_JSON_SuccessWithAllFields(t *testing.T) {
 	got := decodeJSON(t, buf.Bytes())
 	assert.Equal(t, true, got.Success)
 	assert.Equal(t, "backup", got.Operation)
-	assert.Equal(t, "mysql", got.DBType)
+	assert.Equal(t, "mysql", got.Target)
 	assert.Equal(t, MsgBackupSuccess, got.Message)
 	assert.Equal(t, "/backup/db.sql", got.Data["file"])
 	assert.Empty(t, got.Error, "成功时 Error 应为空（omitempty）")
@@ -276,7 +276,7 @@ func TestOutputWriter_JSON_FailureWithError(t *testing.T) {
 	result := &OperationResult{
 		Success:   false,
 		Operation: "restore",
-		DBType:    "postgresql",
+		Target:    "postgresql",
 		Error:     "连接超时",
 	}
 	require.NoError(t, w.Write(result))
@@ -302,7 +302,7 @@ func TestOutputWriter_JSON_OmitemptyBehavior(t *testing.T) {
 	raw := buf.String()
 	assert.Contains(t, raw, `"success": true`)
 	assert.Contains(t, raw, `"operation": "verify_status"`)
-	assert.NotContains(t, raw, `"db_type"`, "零值 DBType 应被 omitempty 省略")
+	assert.NotContains(t, raw, `"target"`, "零值 Target 应被 omitempty 省略")
 	assert.NotContains(t, raw, `"message"`, "零值 Message 应被 omitempty 省略")
 	assert.NotContains(t, raw, `"data"`, "nil Data 应被 omitempty 省略")
 	assert.NotContains(t, raw, `"error"`, "零值 Error 应被 omitempty 省略")

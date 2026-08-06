@@ -94,7 +94,7 @@ func isPrivateOrLoopbackIP(ip net.IP) bool {
 }
 
 // Notify 发送通知
-func (n *Notifier) Notify(ctx context.Context, operation, dbType, status, message string) error {
+func (n *Notifier) Notify(ctx context.Context, operation, target, status, message string) error {
 	if n.webhookURL == "" {
 		return nil
 	}
@@ -106,7 +106,7 @@ func (n *Notifier) Notify(ctx context.Context, operation, dbType, status, messag
 
 	payload := map[string]string{
 		"operation": operation,
-		"db_type":   dbType,
+		"target":    target,
 		"status":    status,
 		"message":   message,
 		"timestamp": time.Now().Format(time.RFC3339),

@@ -301,61 +301,61 @@ func runListDrivers() error {
 }
 
 func runListBackups(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).ListBackups(ctx, databaseType, listBackupType)
+	result, err := app.NewManagerApp(appConfig).ListBackups(ctx, targetName, listBackupType)
 	return outputResult(result, err, "list")
 }
 
 func runListDatabases(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).ListDatabases(ctx, databaseType)
+	result, err := app.NewManagerApp(appConfig).ListDatabases(ctx, targetName)
 	return outputResult(result, err, "list_databases")
 }
 
 func runDeleteBackup(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).DeleteBackup(ctx, databaseType, deleteIdentifier)
+	result, err := app.NewManagerApp(appConfig).DeleteBackup(ctx, targetName, deleteIdentifier)
 	return outputResult(result, err, "delete")
 }
 
 func runValidateBackup(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).ValidateBackup(ctx, databaseType, validateID, backupType)
+	result, err := app.NewManagerApp(appConfig).ValidateBackup(ctx, targetName, validateID, backupType)
 	return outputResult(result, err, "validate")
 }
 
 func runGetBackupInfo(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).GetBackupInfo(ctx, databaseType, infoID)
+	result, err := app.NewManagerApp(appConfig).GetBackupInfo(ctx, targetName, infoID)
 	return outputResult(result, err, "info")
 }
 
 func runRegisterBackup(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).RegisterBackup(ctx, databaseType, registerPath)
+	result, err := app.NewManagerApp(appConfig).RegisterBackup(ctx, targetName, registerPath)
 	return outputResult(result, err, "register")
 }
 
 func runUnregisterBackup(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).UnregisterBackup(ctx, databaseType, unregisterID)
+	result, err := app.NewManagerApp(appConfig).UnregisterBackup(ctx, targetName, unregisterID)
 	return outputResult(result, err, "unregister")
 }
 
 func runVerifyBackupStatus(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).VerifyBackupStatus(ctx, databaseType)
+	result, err := app.NewManagerApp(appConfig).VerifyBackupStatus(ctx, targetName)
 	return outputResult(result, err, "verify_status")
 }
 
 func runDeleteInvalidBackups(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).DeleteInvalidBackups(ctx, databaseType)
+	result, err := app.NewManagerApp(appConfig).DeleteInvalidBackups(ctx, targetName)
 	return outputResult(result, err, "delete_invalid")
 }
 
 func runDeleteAllBackups(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).DeleteAllBackups(ctx, databaseType)
+	result, err := app.NewManagerApp(appConfig).DeleteAllBackups(ctx, targetName)
 	return outputResult(result, err, "delete_all")
 }
 
 func runEnableArchive(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).EnableArchiveLog(ctx, databaseType, archiveDest)
+	result, err := app.NewManagerApp(appConfig).EnableArchiveLog(ctx, targetName, archiveDest)
 	return outputResult(result, err, "enable_archive")
 }
 
 func runDisableArchive(ctx context.Context) error {
-	result, err := app.NewManagerApp(appConfig).DisableArchiveLog(ctx, databaseType)
+	result, err := app.NewManagerApp(appConfig).DisableArchiveLog(ctx, targetName)
 	return outputResult(result, err, "disable_archive")
 }

@@ -43,16 +43,16 @@ const (
 	MsgDeleteSuccess = "删除成功"
 )
 
-// backupDir 返回指定数据库和备份类型的备份目录路径。
-// 路径格式：{baseBackupDir}/{dbType}/{typeDir}/backup
+// backupDir 返回指定目标和备份类型的备份目录路径。
+// 路径格式：{baseBackupDir}/{target}/{typeDir}/backup
 // 这是所有管理操作（列出、删除、验证等）的统一路径构造入口。
-func backupDir(baseBackupDir, dbType, typeDir string) string {
-	return filepath.Join(baseBackupDir, dbType, typeDir, "backup")
+func backupDir(baseBackupDir, target, typeDir string) string {
+	return filepath.Join(baseBackupDir, target, typeDir, "backup")
 }
 
-// archiveLogDir 返回指定数据库和备份类型的归档日志目录路径。
-// 路径格式：{baseBackupDir}/{dbType}/{typeDir}/archivelog
+// archiveLogDir 返回指定目标和备份类型的归档日志目录路径。
+// 路径格式：{baseBackupDir}/{target}/{typeDir}/archivelog
 // 这是备份和还原操作的归档日志路径统一构造入口。
-func archiveLogDir(baseBackupDir, dbType, typeDir string) string {
-	return filepath.Join(baseBackupDir, dbType, typeDir, "archivelog")
+func archiveLogDir(baseBackupDir, target, typeDir string) string {
+	return filepath.Join(baseBackupDir, target, typeDir, "archivelog")
 }

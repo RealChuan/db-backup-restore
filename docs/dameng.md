@@ -28,7 +28,7 @@ SELECT ARCH_MODE FROM V$DATABASE;
 
 ### 开启归档模式
 
-本工具在执行物理备份时会**自动检查并启用归档模式**。归档目录从 `BaseBackupDir` 自动推导（路径为 `{BaseBackupDir}/dameng/archivelog`），无需用户配置。
+本工具在执行物理备份时会**自动检查并启用归档模式**。归档目录从 `BaseBackupDir` 自动推导（路径为 `{BaseBackupDir}/{target}/physical/archivelog`，`{target}` 为对象名），无需用户配置。
 
 如果需要手动开启，执行以下 SQL：
 
@@ -80,7 +80,7 @@ ALTER DATABASE OPEN;
 | `DM_DATA_DIR`        | 否   | 数据目录路径，物理还原时需要（如 `/opt/dmdbms/data/DAMENG`）                |
 | `AUTO_GHOST_CLEANUP` | 否   | 是否在物理备份前自动清理归档目录中不属于当前实例的幽灵归档文件，默认 `true` |
 
-> **归档目录说明**：归档日志目录从 `BaseBackupDir` 自动推导为 `{BaseBackupDir}/dameng/archivelog`，无需在 `extra` 中配置。该目录同时用于：
+> **归档目录说明**：归档日志目录从 `BaseBackupDir` 自动推导为 `{BaseBackupDir}/{target}/physical/archivelog`（`{target}` 为对象名），无需在 `extra` 中配置。该目录同时用于：
 >
 > - 启用归档模式时写入归档日志
 > - 还原时通过 `WITH ARCHIVEDIR` 应用归档日志

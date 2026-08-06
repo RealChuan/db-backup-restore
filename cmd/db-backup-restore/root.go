@@ -18,7 +18,7 @@ var errAlreadyHandled = errors.New("output already handled")
 
 var (
 	configFilePath string
-	databaseType   string
+	targetName     string
 	backupType     string
 	outputFormat   string
 	notifyWebhook  string
@@ -139,8 +139,8 @@ func runValidateConfig() error {
 
 func init() {
 	rootCmd.PersistentFlags().StringVarP(&configFilePath, "config", "c", "", "配置文件路径（JSON 格式）")
-	rootCmd.PersistentFlags().StringVarP(&databaseType, "db-type", "t", "mysql",
-		"数据库类型: mysql, postgresql, oracle, mssql, dameng")
+	rootCmd.PersistentFlags().StringVarP(&targetName, "target", "t", "",
+		"目标对象名（配置文件 databases 中的 key，如 mysql、mssql2019）")
 	rootCmd.PersistentFlags().StringVar(&backupType, "backup-type", "logical",
 		"备份类型: logical(逻辑备份/SQL文件), physical(物理备份/数据文件)")
 	rootCmd.PersistentFlags().StringVar(&outputFormat, "output", "text",
@@ -162,7 +162,7 @@ func currentFormat() backup.OutputFormat {
 func outputResult(result *app.OperationResult, err error, operation string) error {
 	writer := app.NewOutputWriter(currentFormat())
 	if err != nil {
-		_ = writer.Write(&app.OperationResult{Success: false, Operation: operation, DBType: databaseType, Error: err.Error()})
+		_ = writer.Write(&app.OperationResult{Success: false, Operation: operation, Target: targetName, Error: err.Error()})
 		return fmt.Errorf("%w: %w", errAlreadyHandled, err)
 	}
 	if result != nil {

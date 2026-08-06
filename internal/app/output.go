@@ -15,7 +15,7 @@ import (
 type OperationResult struct {
 	Success   bool                   `json:"success"`
 	Operation string                 `json:"operation"`
-	DBType    string                 `json:"db_type,omitempty"`
+	Target    string                 `json:"target,omitempty"`
 	Message   string                 `json:"message,omitempty"`
 	Data      map[string]interface{} `json:"data,omitempty"`
 	Error     string                 `json:"error,omitempty"`

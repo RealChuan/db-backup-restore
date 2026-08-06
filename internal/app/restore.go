@@ -40,25 +40,25 @@ func NewRestoreApp(cfg *config.Config, notifier *notify.Notifier) *RestoreApp {
 }
 
 // Run 执行还原操作。
-func (a *RestoreApp) Run(ctx context.Context, dbType string, opts RestoreOptions) (*OperationResult, error) {
-	logging.InfoCtx(ctx, "开始还原", "db_type", dbType, "type", opts.Type)
+func (a *RestoreApp) Run(ctx context.Context, target string, opts RestoreOptions) (*OperationResult, error) {
+	logging.InfoCtx(ctx, "开始还原", "target", target, "type", opts.Type)
 
-	restoreOpts, err := a.buildRestoreOptions(dbType, opts)
+	restoreOpts, err := a.buildRestoreOptions(target, opts)
 	if err != nil {
 		return nil, err
 	}
 
 	var result *backup.RestoreResult
-	err = withDatabaseBackup(ctx, a.cfg, OpRestore, dbType, func(ctx context.Context, db backup.DatabaseBackup) error {
+	err = withDatabaseBackup(ctx, a.cfg, OpRestore, target, func(ctx context.Context, db backup.DatabaseBackup) error {
 		var err error
 		result, err = db.Restore(ctx, restoreOpts, nil)
 		if err != nil {
-			logging.AuditLog(OpRestore, dbType, "failed", err.Error())
-			a.notify(ctx, OpRestore, dbType, "failed", err.Error())
+			logging.AuditLog(OpRestore, target, "failed", err.Error())
+			a.notify(ctx, OpRestore, target, "failed", err.Error())
 			return fmt.Errorf("还原失败: %w", err)
 		}
 
-		logging.AuditLog(OpRestore, dbType, "success",
+		logging.AuditLog(OpRestore, target, "success",
 			fmt.Sprintf("backup_tag=%s, target_db=%s, duration=%v, scn=%s",
 				opts.BackupIdentifier, opts.TargetDatabaseName, result.Duration, result.RestoredToSCN))
 
@@ -68,28 +68,33 @@ func (a *RestoreApp) Run(ctx context.Context, dbType string, opts RestoreOptions
 		return nil, err
 	}
 
-	return a.buildRestoreResult(dbType, result), nil
+	return a.buildRestoreResult(target, result), nil
 }
 
 // buildRestoreOptions 校验参数并构建 backup.RestoreOptions。
-func (a *RestoreApp) buildRestoreOptions(dbType string, opts RestoreOptions) (backup.RestoreOptions, error) {
+func (a *RestoreApp) buildRestoreOptions(target string, opts RestoreOptions) (backup.RestoreOptions, error) {
 	if opts.BackupIdentifier == "" && opts.RecoveryPointInTime == "" {
 		return backup.RestoreOptions{}, fmt.Errorf("必须指定 BackupIdentifier 或 RecoveryPointInTime 参数")
 	}
 
-	if opts.RecoveryPointInTime != "" && dbType != "oracle" && dbType != "dameng" {
+	dbCfg, err := a.cfg.GetDBConfig(target)
+	if err != nil {
+		return backup.RestoreOptions{}, fmt.Errorf("获取数据库配置失败: %w", err)
+	}
+
+	if opts.RecoveryPointInTime != "" && dbCfg.Type != backup.DBTypeOracle && dbCfg.Type != backup.DBTypeDameng {
 		return backup.RestoreOptions{}, fmt.Errorf("时间点还原仅支持 Oracle 和达梦数据库")
 	}
 
 	backupTypeVal, err := backup.ParseBackupType(opts.Type)
 	if err != nil {
-		logging.AuditLog(OpRestore, dbType, "failed", "无效的备份类型: "+opts.Type)
+		logging.AuditLog(OpRestore, target, "failed", "无效的备份类型: "+opts.Type)
 		return backup.RestoreOptions{}, err
 	}
 
 	restoreModeVal, err := backup.ParseRestoreMode(opts.RestoreMode)
 	if err != nil {
-		logging.AuditLog(OpRestore, dbType, "failed", "无效的还原模式: "+opts.RestoreMode)
+		logging.AuditLog(OpRestore, target, "failed", "无效的还原模式: "+opts.RestoreMode)
 		return backup.RestoreOptions{}, err
 	}
 
@@ -109,13 +114,13 @@ func (a *RestoreApp) buildRestoreOptions(dbType string, opts RestoreOptions) (ba
 		ArchiveUntilSeq:        opts.ArchiveUntilSeq,
 		CatalogPath:            opts.CatalogPath,
 		AutoRestoreControlFile: opts.AutoRestoreControlFile,
-		ArchiveLogDest:         archiveLogDir(a.cfg.BaseBackupDir, dbType, typeDir),
+		ArchiveLogDest:         archiveLogDir(a.cfg.BaseBackupDir, target, typeDir),
 	}
 
 	if opts.RecoveryPointInTime != "" {
 		pointInTimeVal, err := parseTime(opts.RecoveryPointInTime)
 		if err != nil {
-			logging.AuditLog(OpRestore, dbType, "failed", "无效的时间格式: "+opts.RecoveryPointInTime)
+			logging.AuditLog(OpRestore, target, "failed", "无效的时间格式: "+opts.RecoveryPointInTime)
 			return backup.RestoreOptions{}, fmt.Errorf("无效的时间格式: %w", err)
 		}
 		restoreOpts.RecoveryPointInTime = pointInTimeVal
@@ -125,7 +130,7 @@ func (a *RestoreApp) buildRestoreOptions(dbType string, opts RestoreOptions) (ba
 }
 
 // buildRestoreResult 构建还原操作的返回结果。
-func (a *RestoreApp) buildRestoreResult(dbType string, result *backup.RestoreResult) *OperationResult {
+func (a *RestoreApp) buildRestoreResult(target string, result *backup.RestoreResult) *OperationResult {
 	data := map[string]interface{}{
 		DataKeyDuration: result.Duration.String(),
 	}
@@ -139,16 +144,16 @@ func (a *RestoreApp) buildRestoreResult(dbType string, result *backup.RestoreRes
 	return &OperationResult{
 		Success:   true,
 		Operation: OpRestore,
-		DBType:    dbType,
+		Target:    target,
 		Message:   "还原成功",
 		Data:      data,
 	}
 }
 
 // notify 发送通知，如果 notifier 为 nil 则忽略
-func (a *RestoreApp) notify(ctx context.Context, operation, dbType, status, message string) {
+func (a *RestoreApp) notify(ctx context.Context, operation, target, status, message string) {
 	if a.notifier != nil {
-		if err := a.notifier.Notify(ctx, operation, dbType, status, message); err != nil {
+		if err := a.notifier.Notify(ctx, operation, target, status, message); err != nil {
 			logging.ErrorCtx(ctx, "发送通知失败", "error", err)
 		}
 	}

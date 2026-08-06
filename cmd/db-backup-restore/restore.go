@@ -145,7 +145,7 @@ func runRestore(ctx context.Context) error {
 	if notifyWebhook != "" {
 		notifier = notify.NewNotifier(notifyWebhook)
 	}
-	result, err := app.NewRestoreApp(appConfig, notifier).Run(ctx, databaseType, app.RestoreOptions{
+	result, err := app.NewRestoreApp(appConfig, notifier).Run(ctx, targetName, app.RestoreOptions{
 		BackupIdentifier:       backupIdentifier,
 		TargetDatabaseName:     targetDatabaseName,
 		RemapSchema:            remapSchema,

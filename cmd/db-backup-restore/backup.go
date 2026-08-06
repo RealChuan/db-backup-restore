@@ -93,7 +93,7 @@ func runBackup(ctx context.Context) error {
 		notifier = notify.NewNotifier(notifyWebhook)
 	}
 
-	result, err := app.NewBackupApp(appConfig, notifier).Run(ctx, databaseType, app.BackupOptions{
+	result, err := app.NewBackupApp(appConfig, notifier).Run(ctx, targetName, app.BackupOptions{
 		Mode:            backupMode,
 		Type:            backupType,
 		ArchiveFromLSN:  archiveFromLSN,

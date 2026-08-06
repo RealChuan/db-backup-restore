@@ -254,13 +254,13 @@
 
 ### 全局参数
 
-| 参数            | 说明                                                                         |
-| --------------- | ---------------------------------------------------------------------------- |
-| `-c/--config`   | 配置文件路径（JSON 格式，必填）                                              |
-| `-t/--db-type`  | 数据库类型：`mysql`、`postgresql`、`oracle`、`mssql`、`dameng`（默认 mysql） |
-| `--backup-type` | 备份类型：`logical`（逻辑）或 `physical`（物理，默认 logical）               |
-| `--output`      | 输出格式：`text`（人类可读）或 `json`（机器可解析，默认 text）               |
-| `--notify`      | 操作失败时发送 webhook 通知的 URL（可选，所有子命令通用）                    |
+| 参数            | 说明                                                                       |
+| --------------- | -------------------------------------------------------------------------- |
+| `-c/--config`   | 配置文件路径（JSON 格式，必填）                                            |
+| `-t/--target`   | 目标对象名（配置文件 `databases` 中的 key，如 `mysql`、`mssql2019`，必填） |
+| `--backup-type` | 备份类型：`logical`（逻辑）或 `physical`（物理，默认 logical）             |
+| `--output`      | 输出格式：`text`（人类可读）或 `json`（机器可解析，默认 text）             |
+| `--notify`      | 操作失败时发送 webhook 通知的 URL（可选，所有子命令通用）                  |
 
 ### 子命令
 
@@ -387,4 +387,4 @@
 | `ENABLE_COMPRESSION` | 是否启用压缩备份（默认 `true`）                  | 否              |
 | `COMPRESSION_LEVEL`  | 压缩级别（0=默认; 1-9）                          | 否              |
 
-> **归档目录**：无需配置，从 `BaseBackupDir` 自动推导为 `{BaseBackupDir}/dameng/archivelog`，用于归档模式启用和 PITR 还原。
+> **归档目录**：无需配置，从 `BaseBackupDir` 自动推导为 `{BaseBackupDir}/{target}/physical/archivelog`（`{target}` 为对象名），用于归档模式启用和 PITR 还原。

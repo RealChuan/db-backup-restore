@@ -34,7 +34,7 @@ const (
 	defaultHost      = "localhost"
 )
 
-// ErrDBConfigNotFound 表示指定数据库类型的配置不存在。
+// ErrDBConfigNotFound 表示指定目标对象的配置不存在。
 var ErrDBConfigNotFound = errors.New("database config not found")
 
 // defaultPorts 各数据库默认端口映射
@@ -188,8 +188,8 @@ func (cfg *Config) setDefaults(_ string) {
 	}
 }
 
-func (cfg *Config) GetDBConfig(dbType string) (*DBConfig, error) {
-	dbCfg, ok := cfg.Databases[dbType]
+func (cfg *Config) GetDBConfig(target string) (*DBConfig, error) {
+	dbCfg, ok := cfg.Databases[target]
 	if !ok {
 		return nil, ErrDBConfigNotFound
 	}
